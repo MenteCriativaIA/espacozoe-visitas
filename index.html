@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Pagina feita para UMA pessoa. Fora dos buscadores de proposito. -->
+<meta name="robots" content="noindex, nofollow">
+<title>Espaço Zoe — o que o contador de visitas mede</title>
+<style>
+  :root {
+    --papel: #fbf8f3;
+    --cartao: #ffffff;
+    --linha: #e6ded1;
+    --tinta: #2f2b26;
+    --suave: #6d6459;
+    --verde: #3f6b52;
+    --verde-claro: #eaf1ec;
+    --terra: #a8613f;
+    --terra-claro: #fbeee7;
+    --sombra: 0 1px 3px rgba(47, 43, 38, .07);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font: 16px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    padding: 0 0 72px;
+  }
+  .env { max-width: 680px; margin: 0 auto; padding: 0 18px; }
+
+  header { padding: 34px 0 8px; }
+  .selo {
+    display: inline-block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--verde); font-weight: 700; margin-bottom: 10px;
+  }
+  h1 { font-size: 27px; line-height: 1.25; margin: 0 0 14px; font-weight: 700; }
+  .carta { font-size: 16.5px; color: #413b34; }
+  .carta p { margin: 0 0 14px; }
+  .carta strong { color: var(--tinta); }
+
+  .barra-fixa {
+    position: sticky; top: 0; z-index: 20; background: rgba(251, 248, 243, .96);
+    backdrop-filter: blur(6px); border-bottom: 1px solid var(--linha); padding: 10px 0;
+    margin-bottom: 22px;
+  }
+  .barra-linha { display: flex; align-items: center; gap: 12px; }
+  .trilho { flex: 1; height: 8px; background: var(--linha); border-radius: 99px; overflow: hidden; }
+  .preenche { height: 100%; width: 0; background: var(--verde); border-radius: 99px; transition: width .35s ease; }
+  .conta { font-size: 13px; color: var(--suave); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  h2 {
+    font-size: 19px; margin: 34px 0 4px; font-weight: 700; display: flex;
+    align-items: baseline; gap: 9px; flex-wrap: wrap;
+  }
+  h2 .n {
+    font-size: 12px; font-weight: 700; color: var(--verde); background: var(--verde-claro);
+    border-radius: 99px; padding: 3px 9px; letter-spacing: .04em;
+  }
+  .sub { color: var(--suave); font-size: 14.5px; margin: 0 0 16px; }
+
+  ul.lista { list-style: none; margin: 0; padding: 0; }
+  li.item {
+    background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px;
+    margin-bottom: 10px; box-shadow: var(--sombra); overflow: hidden;
+    transition: opacity .2s ease, border-color .2s ease;
+  }
+  li.item.feito { opacity: .58; border-color: #d9e3db; }
+  label.toque {
+    display: flex; gap: 13px; align-items: flex-start; padding: 15px 16px;
+    cursor: pointer; user-select: none;
+  }
+  .caixa {
+    flex: 0 0 auto; width: 24px; height: 24px; margin-top: 1px; border: 2px solid #cfc5b6;
+    border-radius: 7px; background: #fff; display: grid; place-items: center;
+    transition: background .15s ease, border-color .15s ease;
+  }
+  .caixa svg { width: 15px; height: 15px; stroke: #fff; stroke-width: 3.2; fill: none;
+    stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity .15s ease; }
+  input[type=checkbox] { position: absolute; opacity: 0; width: 0; height: 0; }
+  input:checked + .caixa { background: var(--verde); border-color: var(--verde); }
+  input:checked + .caixa svg { opacity: 1; }
+  input:focus-visible + .caixa { outline: 3px solid rgba(63, 107, 82, .35); outline-offset: 2px; }
+  .txt { flex: 1; min-width: 0; }
+  .txt b { display: block; font-weight: 600; font-size: 16px; }
+  li.item.feito .txt b { text-decoration: line-through; text-decoration-thickness: 1px; }
+  .txt small { display: block; color: var(--suave); font-size: 14px; margin-top: 4px; line-height: 1.5; }
+
+  .resposta { padding: 0 16px 15px 53px; }
+  .resposta textarea {
+    width: 100%; min-height: 62px; resize: vertical; border: 1px solid var(--linha);
+    border-radius: 9px; padding: 9px 11px; font: inherit; font-size: 15px; background: #fdfcfa;
+    color: var(--tinta);
+  }
+  .resposta textarea:focus { outline: none; border-color: var(--verde); background: #fff; }
+  .resposta .dica { font-size: 12.5px; color: var(--suave); margin: 0 0 6px; }
+
+  .destaque { border-left: 4px solid var(--terra); background: var(--terra-claro); }
+  .aviso-caixa {
+    background: var(--terra-claro); border: 1px solid #efd9cc; border-radius: 12px;
+    padding: 15px 17px; margin: 0 0 10px; font-size: 15px;
+  }
+  .aviso-caixa b { color: var(--terra); }
+
+  .rodape {
+    position: fixed; left: 0; right: 0; bottom: 0; background: rgba(251, 248, 243, .97);
+    border-top: 1px solid var(--linha); padding: 11px 0; z-index: 30;
+    backdrop-filter: blur(6px);
+  }
+  .rodape .env { display: flex; gap: 10px; align-items: center; }
+  button.acao {
+    flex: 1; border: 0; background: var(--verde); color: #fff; font: inherit; font-weight: 600;
+    font-size: 15.5px; padding: 13px 16px; border-radius: 11px; cursor: pointer;
+  }
+  button.acao:active { transform: translateY(1px); }
+  button.limpo {
+    flex: 0 0 auto; background: transparent; color: var(--suave); border: 1px solid var(--linha);
+    font: inherit; font-size: 14px; padding: 13px 14px; border-radius: 11px; cursor: pointer;
+  }
+  .aviso-salvo { font-size: 13px; color: var(--suave); text-align: center; padding: 14px 0 0; }
+  .fim { margin: 38px 0 0; padding: 20px 0 0; border-top: 1px solid var(--linha);
+    color: var(--suave); font-size: 14.5px; }
+  .fim p { margin: 0 0 10px; }
+  a { color: var(--verde); }
+  @media (max-width: 420px) {
+    h1 { font-size: 23px; }
+    .env { padding: 0 14px; }
+  }
+</style><style>
+  .marco { background: var(--verde-claro); border: 1px solid #cfe0d5; border-radius: 12px;
+    padding: 16px 18px; margin: 0 0 22px; }
+  .marco b { color: var(--verde); }
+  .cod { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    background: #eee7db; border-radius: 5px; padding: 1px 6px; font-size: .93em; }
+  .cartao { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px;
+    padding: 16px 18px; margin: 0 0 12px; box-shadow: var(--sombra); }
+  .cartao h3 { margin: 0 0 6px; font-size: 16.5px; }
+  .cartao p { margin: 0; color: #423c35; font-size: 15.5px; }
+  .naomede { border-left: 4px solid var(--terra); }
+  .naomede h3 { color: var(--terra); }
+  details { background: var(--cartao); border: 1px solid var(--linha); border-radius: 12px;
+    margin: 0 0 10px; box-shadow: var(--sombra); }
+  details summary { cursor: pointer; padding: 14px 17px; font-weight: 600; font-size: 16px;
+    list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: " +"; color: var(--verde); font-weight: 700; }
+  details[open] summary::after { content: " –"; }
+  details .miolo { padding: 0 17px 15px; color: #423c35; font-size: 15.5px; }
+  details .miolo p { margin: 0 0 10px; }
+  .botao-link { display: block; text-align: center; background: var(--verde); color: #fff;
+    text-decoration: none; font-weight: 600; padding: 15px; border-radius: 11px; margin: 4px 0 8px; }
+  .passo { display: flex; gap: 12px; margin: 0 0 12px; align-items: flex-start; }
+  .passo .n2 { flex: 0 0 auto; width: 26px; height: 26px; border-radius: 99px;
+    background: var(--verde); color: #fff; display: grid; place-items: center;
+    font-size: 14px; font-weight: 700; }
+  .passo div { flex: 1; font-size: 15.5px; color: #423c35; }
+  table.qb { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.qb td { padding: 9px 4px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+  table.qb td:first-child { font-weight: 600; white-space: nowrap; padding-right: 14px; }
+  table.qb tr:last-child td { border-bottom: 0; }
+</style>
+</head>
+<body>
+
+<div class="env">
+  <header>
+    <div class="selo">Espaço Zoe · espacozoe.psc.br</div>
+    <h1>O seu site agora conta quantas pessoas entram</h1>
+    <div class="carta">
+      <p>Lionel, aquela etapa que você me pediu pra assumir está <strong>feita</strong>. Você não
+        precisou fazer nada, e não vai precisar.</p>
+      <p>Escrevi esta página porque você autorizou uma coisa sem ver o que era — e acho que você
+        tem que saber exatamente o que foi ligado no seu site, principalmente <strong>o que ele
+        guarda das pessoas que te procuram</strong>. Você atende gente fragilizada; isso não é
+        detalhe técnico, é assunto seu.</p>
+      <p>Leia com calma, e qualquer coisa aqui que você não concordar, eu desligo.</p>
+    </div>
+  </header>
+</div>
+
+<main class="env">
+
+  <div class="marco">
+    <b>Ligado em 17 de agosto de 2026.</b><br>
+    A partir de hoje, cada pessoa que abrir o espacozoe.psc.br entra na contagem. O que aconteceu
+    antes disso não foi contado e não tem como recuperar — essa ferramenta não enxerga o passado,
+    só do dia que liga em diante.
+  </div>
+
+  <h2>O que você vai poder ver</h2>
+  <p class="sub">São três perguntas, e elas respondem se o site está valendo a pena.</p>
+
+  <div class="cartao">
+    <h3>1. Quantas pessoas entraram no site</h3>
+    <p>Por dia, por semana, por mês. É o número mais simples, e é o que mostra se o site está vivo
+      ou se ninguém chega nele.</p>
+  </div>
+
+  <div class="cartao">
+    <h3>2. De onde elas vieram</h3>
+    <p>Se a pessoa achou você numa busca no Google, se veio do seu Instagram, se alguém mandou o
+      link dela no WhatsApp, ou se ela digitou o endereço direto. Isso diz onde vale a pena você
+      gastar energia — e onde não vale.</p>
+  </div>
+
+  <div class="cartao">
+    <h3>3. Quantas clicaram no botão pra te chamar</h3>
+    <p>Esse é o número que importa de verdade. O site inteiro foi feito com um objetivo só: a
+      pessoa te chamar no WhatsApp. Agora dá pra saber quantas fizeram isso — e, melhor ainda,
+      <strong>de qual parte da página</strong> elas saíram pra te chamar.</p>
+  </div>
+
+  <h2>Os 8 botões, e por que isso é útil</h2>
+  <p class="sub">O site tem oito lugares onde a pessoa pode te chamar. Cada um é contado separado.</p>
+
+  <div class="cartao">
+    <p>São eles: o do topo, o da primeira tela, o da parte de avaliação neuropsicológica, o da
+      parte de terapia e hipnose, o que fica junto do endereço, o do fim da página, o do rodapé e
+      aquele que fica flutuando na tela enquanto a pessoa rola.</p>
+    <p style="margin-top:10px">Na prática, isso responde uma pergunta de negócio: <strong>quem te
+      procura vem pela avaliação ou pela terapia?</strong> Se a maioria dos cliques sair da parte de
+      avaliação, é sinal de que aquele texto está funcionando — e que talvez valha investir mais
+      nessa frente. Se sair da parte de hipnose, é o contrário. Você deixa de adivinhar.</p>
+  </div>
+
+  <h2>O que ele NÃO guarda</h2>
+  <p class="sub">A parte que eu mais quero que você leia.</p>
+
+  <div class="cartao naomede">
+    <h3>Não guarda nome, telefone nem e-mail de ninguém</h3>
+    <p>A ferramenta não sabe quem é a pessoa. Ela conta gente, não identifica gente. Ninguém — nem
+      você, nem eu — consegue abrir e ver "fulano visitou seu site".</p>
+  </div>
+
+  <div class="cartao naomede">
+    <h3>Não guarda nada do que a pessoa escreve pra você</h3>
+    <p>Quando ela clica no botão, a conversa acontece dentro do WhatsApp, que é seu e não tem nada
+      a ver com isso. A contagem registra só que <em>alguém clicou</em>, e para por aí. O que for
+      dito ali é sigilo seu, como sempre foi.</p>
+  </div>
+
+  <div class="cartao naomede">
+    <h3>E a pessoa pode recusar</h3>
+    <p>Quando alguém abre o site pela primeira vez, aparece um aviso perguntando se ela aceita ser
+      contada. Se ela disser <strong>"Não, obrigado"</strong>, nada é registrado sobre ela, e o site
+      funciona igual. Isso não é enfeite: enquanto ela não responde, <em>nenhuma informação sai do
+      computador dela</em>. Eu testei isso no site publicado antes de te escrever.</p>
+  </div>
+
+  <h2>Como você vê os números, quando quiser</h2>
+  <p class="sub">Você é administrador. Não precisa criar conta, nem pedir nada a ninguém.</p>
+
+  <a class="botao-link" href="https://analytics.google.com" target="_blank" rel="noopener">
+    Abrir o Google Analytics ↗</a>
+
+  <div class="cartao">
+    <div class="passo"><div class="n2">1</div><div>Entra no endereço acima com o <strong>seu
+      Gmail</strong> — o mesmo de sempre.</div></div>
+    <div class="passo"><div class="n2">2</div><div>No canto de cima, à esquerda, vai estar escrito
+      <strong>Espaço Zoe</strong>. Já está lá esperando você.</div></div>
+    <div class="passo"><div class="n2">3</div><div>A primeira tela já mostra quantas pessoas
+      entraram. É só olhar.</div></div>
+  </div>
+
+  <div class="marco" style="background:#fff;border-color:var(--linha)">
+    Mas você não precisa entrar nunca, se não quiser. <b>Eu te mando um resumo</b> — em português,
+    com o que aconteceu e o que eu acho que a gente deve fazer com aquilo. A ferramenta é pra te
+    servir, não pra te dar mais uma tela pra cuidar.
+  </div>
+
+  <h2>Perguntas que você deve estar fazendo</h2>
+
+  <details>
+    <summary>Isso custa alguma coisa?</summary>
+    <div class="miolo"><p>Não. É gratuito, e não existe versão paga escondida pra esse tamanho de
+      site. Não vai chegar cobrança nenhuma.</p></div>
+  </details>
+
+  <details>
+    <summary>A conta está no meu nome ou no seu?</summary>
+    <div class="miolo">
+      <p>Eu criei com o meu login, porque a etapa era essa que você me pediu pra assumir. Mas a
+        conta se chama <strong>Espaço Zoe</strong> e você entrou nela como <strong>administrador</strong>
+        — que é o nível mais alto, o mesmo que o meu.</p>
+      <p>Na prática: você pode ver tudo, mudar tudo, e pode até me tirar de lá, sozinho, sem
+        precisar da minha autorização. Os dados são do seu negócio, e eu quis que isso fosse
+        verdade de fato, não só de boca.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Por que os números estão zerados / baixos nos primeiros dias?</summary>
+    <div class="miolo">
+      <p>Duas coisas. Primeira: leva de 24 a 48 horas pros relatórios completos começarem a
+        aparecer.</p>
+      <p>Segunda, e mais importante: <strong>ele não conta o passado</strong>. O site esteve no ar
+        desde o começo de agosto sem contador, e essas visitas não têm como ser recuperadas. A
+        contagem começa do zero hoje. Daqui a um mês você já tem com o que comparar.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Isso deixa o site mais lento?</summary>
+    <div class="miolo"><p>Não de forma perceptível. E repare num detalhe: enquanto a pessoa não
+      aceita o aviso, o site não carrega nada da ferramenta — ou seja, pra quem recusa, o site fica
+      até mais leve.</p></div>
+  </details>
+
+  <details>
+    <summary>Tem alguma coisa disso que eu preciso declarar ou avisar?</summary>
+    <div class="miolo">
+      <p>Já está avisado. O site tem uma <strong>política de privacidade</strong> que explica, em
+        português comum, o que é coletado e por quê — e ela foi lida e aprovada por um advogado.
+        O aviso que aparece na tela é justamente o que a lei brasileira pede.</p>
+      <p>Se um paciente te perguntar sobre isso, pode mandar ele ler a política do site, que está
+        linkada no rodapé. Está tudo escrito lá.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>E se eu não quiser mais?</summary>
+    <div class="miolo"><p>Me fala e eu desligo, no mesmo dia. O site continua funcionando
+      exatamente igual — a única diferença é que a gente volta a não saber quantas pessoas
+      entraram. Sem discussão e sem "mas".</p></div>
+  </details>
+
+  <h2>Resumo, se você só quiser o essencial</h2>
+  <div class="cartao">
+    <table class="qb">
+      <tr><td>Quem fez</td><td>Eu, com a sua autorização. Você não precisou fazer nada.</td></tr>
+      <tr><td>Desde quando</td><td>17 de agosto de 2026.</td></tr>
+      <tr><td>Custo</td><td>Nenhum.</td></tr>
+      <tr><td>O que mede</td><td>Quantas pessoas entram, de onde vêm, e quantas te chamam no
+        WhatsApp.</td></tr>
+      <tr><td>O que não mede</td><td>Nome, telefone, e-mail, nem nada do que é conversado com
+        você.</td></tr>
+      <tr><td>Seu acesso</td><td>Administrador. Entra com o seu Gmail quando quiser.</td></tr>
+      <tr><td>Se quiser desligar</td><td>É só me falar.</td></tr>
+    </table>
+  </div>
+
+  <div class="fim">
+    <p>Qualquer coisa aqui que te incomodar, me diz sem cerimônia — inclusive a parte da
+      privacidade, que é onde eu mais quero estar alinhado com você.</p>
+    <p>E obrigado pela confiança de deixar isso comigo.</p>
+  </div>
+</main>
+
+<p class="aviso-salvo env" style="padding-bottom:34px">Esta página não tem contador de visitas
+nenhum, nem cookie, nem nada carregado de fora. É só texto.</p>
+</body>
+</html>
